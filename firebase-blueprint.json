@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "OperatorProfile": {
+      "title": "OperatorProfile",
+      "description": "Operator role and corridor preferences for an authenticated driver or traffic lane responder.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the operator" },
+        "displayName": { "type": "string", "description": "Operator display name" },
+        "preferredRole": { "type": "string", "enum": ["DRIVER", "RESPONDER"], "description": "Selected app mode" },
+        "vehicleLabel": { "type": "string", "description": "Vehicle or unit callsign" },
+        "vehicleType": { "type": "string", "enum": ["AMBULANCE", "FIRE_SERVICE"], "description": "Emergency vehicle type" },
+        "radiusKm": { "type": "integer", "description": "Proximity filter radius in km (0 = Auto Lane / All Bangladesh)" },
+        "ttsEnabled": { "type": "boolean", "description": "Whether automated Bengali voice alerts are enabled" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "preferredRole",
+        "vehicleLabel",
+        "vehicleType",
+        "radiusKm",
+        "ttsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LaneResponder": {
+      "title": "LaneResponder",
+      "description": "Active roadside traffic lane responder post used for automatic lane-to-driver matching.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the lane responder" },
+        "officerName": { "type": "string", "description": "Responder name or unit title" },
+        "postName": { "type": "string", "description": "Road, lane, or intersection duty post name" },
+        "lat": { "type": "number", "description": "Lane post latitude" },
+        "lng": { "type": "number", "description": "Lane post longitude" },
+        "activeDuty": { "type": "boolean", "description": "True while stationed on duty in the lane" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Check-in server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last heartbeat server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": [
+        "userId",
+        "officerName",
+        "postName",
+        "lat",
+        "lng",
+        "activeDuty",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmergencyCorridor": {
+      "title": "EmergencyCorridor",
+      "description": "Live emergency road clearance corridor broadcast by a driver and observed by lane responders.",
+      "type": "object",
+      "properties": {
+        "driverId": { "type": "string", "description": "Firebase Auth UID of the emergency driver" },
+        "driverName": { "type": "string", "description": "Driver or unit name" },
+        "vehicleLabel": { "type": "string", "description": "Emergency vehicle registration or callsign" },
+        "vehicleType": { "type": "string", "enum": ["AMBULANCE", "FIRE_SERVICE"], "description": "Ambulance or Fire Service" },
+        "originName": { "type": "string", "description": "Auto-detected starting road or area name" },
+        "destinationName": { "type": "string", "description": "Target hospital or destination name" },
+        "originLat": { "type": "number", "description": "Trip start latitude" },
+        "originLng": { "type": "number", "description": "Trip start longitude" },
+        "destLat": { "type": "number", "description": "Destination latitude" },
+        "destLng": { "type": "number", "description": "Destination longitude" },
+        "currentLat": { "type": "number", "description": "Live GPS latitude" },
+        "currentLng": { "type": "number", "description": "Live GPS longitude" },
+        "distanceKm": { "type": "number", "description": "Remaining road distance in kilometers" },
+        "etaMinutes": { "type": "integer", "description": "Estimated arrival time in minutes" },
+        "bengaliAlert": { "type": "string", "description": "Gemini AI generated concise Bengali clearance alert" },
+        "roadSummary": { "type": "string", "description": "Key road/corridor summary along the route" },
+        "routePolyline": { "type": "string", "description": "Compact route polyline coordinates" },
+        "status": { "type": "string", "enum": ["ACTIVE", "COMPLETED"], "description": "Corridor lifecycle status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Start server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Heartbeat server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": [
+        "driverId",
+        "driverName",
+        "vehicleLabel",
+        "vehicleType",
+        "originName",
+        "destinationName",
+        "originLat",
+        "originLng",
+        "destLat",
+        "destLng",
+        "currentLat",
+        "currentLng",
+        "distanceKm",
+        "etaMinutes",
+        "bengaliAlert",
+        "roadSummary",
+        "routePolyline",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/OperatorProfile" },
+      "description": "Authenticated operator profile and preferences"
+    },
+    "/lane_responders/{userId}": {
+      "schema": { "$ref": "#/entities/LaneResponder" },
+      "description": "Active traffic lane responder duty posts for automatic corridor matching"
+    },
+    "/corridors/{corridorId}": {
+      "schema": { "$ref": "#/entities/EmergencyCorridor" },
+      "description": "Emergency vehicle clearance corridors with live telemetry and Bengali AI alerts"
+    }
+  }
+}

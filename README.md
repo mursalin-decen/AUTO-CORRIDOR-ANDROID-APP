@@ -1,23 +1,35 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# AUTO-CORRIDOR — Bangladesh Smart Emergency Road Clearance System
 
-# Run and deploy your AI Studio app
+A concept and prototype built to help ambulances and fire service units move faster through heavy traffic while giving traffic control / officers ahead timely alerts and corridor visibility[cite: 3].
 
-This contains everything you need to run your app locally.
+---
 
-View your app in AI Studio: https://ai.studio/apps/dc7e93ec-74dd-4de7-8e34-a9ae357de191
+## Overview
 
-## Run Locally
+Traffic congestion on busy roads often delays emergency vehicles, and officers at upcoming junctions may only realize an emergency vehicle is approaching at the last moment[cite: 3]. **AUTO-CORRIDOR** explores an emergency dispatch and traffic coordination workflow with automatic origin handling, route/ETA calculation, real-time sync, and Bengali alerts[cite: 3].
 
-**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
+---
 
+## Key Workflow Highlights
 
-1. Open Android Studio
-2. Select **Open** and choose the directory containing this project
-3. Allow Android Studio to fix any incompatibilities as it imports the project.
-4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
-5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
-6. Run the app on an emulator or physical device
-7. If you have already published your app in AI Studio, please [request upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.
-# AUTO-CORRIDOR-ANDROID-APP
+* **Emergency Driver Unit:** Auto GPS origin detection, nationwide routing support, periodic live telemetry updates, and visibility of connected/upcoming traffic zones ahead[cite: 3].
+* **Traffic Lane Control:** Live corridor radar view, route-to-lane matching, instant Bengali voice alerts (TTS), and duty post/lane coordination[cite: 3].
+* **End-to-End Flow:** Auto GPS & OSRM Route → Gemini AI Bengali Alert → Real-Time Cloud Sync → Auto Lane Match & Voice Alert[cite: 3].
+
+---
+
+## Tech & Tools Used
+
+* **AI & Prototyping:** AI Studio, Google Gemini API (`gemini-2.5-flash`)[cite: 3]
+* **Maps & Routing:** OpenStreetMap, OSRM[cite: 3]
+* **App & Backend Exploration:** Mobile/client screens, FastAPI / real-time sync workflows[cite: 3]
+
+---
+
+## Project Structure (Example)
+
+```text
+auto-corridor/
+├── backend/          # API, routing, and alert generation logic
+├── client/           # Web / mobile screens & map integration
+└── README.md

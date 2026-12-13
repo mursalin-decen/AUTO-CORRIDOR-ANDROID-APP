@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Auto-Corridor</string>
+    <string name="app_tagline">Smart Emergency Road Clearance • Bangladesh</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="tab_driver">Driver Mode</string>
+    <string name="tab_corridor_control">Corridor Control</string>
+    <string name="start_corridor">Start Emergency Corridor</string>
+    <string name="end_corridor">End Corridor Trip</string>
+    <string name="grant_location">Enable GPS Location</string>
+    <string name="simulation_badge">SAFETY SIMULATION MODE (ROAD TEST)</string>
+</resources>

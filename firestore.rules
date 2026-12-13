@@ -1,0 +1,175 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLat(v) {
+      return v is number && v >= -90.0 && v <= 90.0;
+    }
+
+    function isValidLng(v) {
+      return v is number && v >= -180.0 && v <= 180.0;
+    }
+
+    function isValidOperatorProfile(data) {
+      return data.userId is string && isValidId(data.userId) &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.preferredRole in ['DRIVER', 'RESPONDER'] &&
+             data.vehicleLabel is string && data.vehicleLabel.size() >= 1 && data.vehicleLabel.size() <= 40 &&
+             data.vehicleType in ['AMBULANCE', 'FIRE_SERVICE'] &&
+             data.radiusKm is int && data.radiusKm >= 0 && data.radiusKm <= 100 &&
+             data.ttsEnabled is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLaneResponder(data) {
+      return data.userId is string && isValidId(data.userId) &&
+             data.officerName is string && data.officerName.size() >= 1 && data.officerName.size() <= 60 &&
+             data.postName is string && data.postName.size() >= 1 && data.postName.size() <= 140 &&
+             isValidLat(data.lat) && isValidLng(data.lng) &&
+             data.activeDuty is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCorridor(data) {
+      return data.driverId is string && isValidId(data.driverId) &&
+             data.driverName is string && data.driverName.size() >= 1 && data.driverName.size() <= 60 &&
+             data.vehicleLabel is string && data.vehicleLabel.size() >= 1 && data.vehicleLabel.size() <= 40 &&
+             data.vehicleType in ['AMBULANCE', 'FIRE_SERVICE'] &&
+             data.originName is string && data.originName.size() >= 1 && data.originName.size() <= 140 &&
+             data.destinationName is string && data.destinationName.size() >= 1 && data.destinationName.size() <= 140 &&
+             isValidLat(data.originLat) && isValidLng(data.originLng) &&
+             isValidLat(data.destLat) && isValidLng(data.destLng) &&
+             isValidLat(data.currentLat) && isValidLng(data.currentLng) &&
+             data.distanceKm is number && data.distanceKm >= 0.0 && data.distanceKm <= 20000.0 &&
+             data.etaMinutes is int && data.etaMinutes >= 0 && data.etaMinutes <= 10000 &&
+             data.bengaliAlert is string && data.bengaliAlert.size() >= 1 && data.bengaliAlert.size() <= 600 &&
+             data.roadSummary is string && data.roadSummary.size() <= 200 &&
+             data.routePolyline is string && data.routePolyline.size() <= 12000 &&
+             data.status in ['ACTIVE', 'COMPLETED'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'preferredRole', 'vehicleLabel', 'vehicleType', 'radiusKm', 'ttsEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'preferredRole', 'vehicleLabel', 'vehicleType', 'radiusKm', 'ttsEnabled', 'createdAt', 'updatedAt']) &&
+                       isValidOperatorProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidOperatorProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredRole', 'vehicleLabel', 'vehicleType', 'radiusKm', 'ttsEnabled', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /lane_responders/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) &&
+                    (request.auth.uid == userId || existing().activeDuty == true);
+
+      allow list: if isSignedIn() &&
+                     (existing().userId == request.auth.uid || existing().activeDuty == true);
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'officerName', 'postName', 'lat', 'lng', 'activeDuty', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'officerName', 'postName', 'lat', 'lng', 'activeDuty', 'createdAt', 'updatedAt']) &&
+                       isValidLaneResponder(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidLaneResponder(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['officerName', 'postName', 'lat', 'lng', 'activeDuty', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /corridors/{corridorId} {
+      allow get: if isSignedIn() && isValidId(corridorId) &&
+                    (existing().driverId == request.auth.uid || existing().status == 'ACTIVE');
+
+      allow list: if isSignedIn() &&
+                     (existing().driverId == request.auth.uid || existing().status == 'ACTIVE');
+
+      allow create: if isSignedIn() &&
+                       isValidId(corridorId) &&
+                       incoming().driverId == request.auth.uid &&
+                       incoming().status == 'ACTIVE' &&
+                       incoming().keys().hasAll([
+                         'driverId', 'driverName', 'vehicleLabel', 'vehicleType',
+                         'originName', 'destinationName', 'originLat', 'originLng',
+                         'destLat', 'destLng', 'currentLat', 'currentLng',
+                         'distanceKm', 'etaMinutes', 'bengaliAlert', 'roadSummary',
+                         'routePolyline', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'driverId', 'driverName', 'vehicleLabel', 'vehicleType',
+                         'originName', 'destinationName', 'originLat', 'originLng',
+                         'destLat', 'destLng', 'currentLat', 'currentLng',
+                         'distanceKm', 'etaMinutes', 'bengaliAlert', 'roadSummary',
+                         'routePolyline', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCorridor(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(corridorId) &&
+                       isValidCorridor(incoming()) &&
+                       existing().status != 'COMPLETED' &&
+                       existing().driverId == request.auth.uid &&
+                       incoming().driverId == existing().driverId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (
+                           incoming().status == 'ACTIVE' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'currentLat', 'currentLng', 'distanceKm', 'etaMinutes',
+                             'bengaliAlert', 'roadSummary', 'routePolyline', 'updatedAt'
+                           ])
+                         ) || (
+                           incoming().status == 'COMPLETED' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'distanceKm', 'etaMinutes', 'bengaliAlert', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(corridorId) && existing().driverId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Auto-Corridor",
+  "description": "Real-time emergency road clearance, live route tracking, and Bengali AI corridor alerts across Bangladesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
